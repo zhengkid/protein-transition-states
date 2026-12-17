@@ -68,6 +68,7 @@ table.lbq.tight th { white-space: normal; }
 <div class="col">
   <div class="update">
     <p><b>Update, 17 December 2026.</b> A second round of experiments stands in a <a href="#update">new section</a> after the earlier results:
+      what the agent does in the committor training; how the test data are collected;
       chignolin with two samplers, with and without the agent (20 ns stage of the test set); rates, with those of chignolin's
       models at 1,200 ns; what the agent hands in; a third method; a fictitious ion pair in water (complete); a receptor of
       179,888 atoms (interim). What is still running is marked there.</p>
@@ -203,6 +204,78 @@ table.lbq.tight th { white-space: normal; }
     <h2>Update, 17 December 2026</h2>
     <p>A second round of experiments with the same agent. A block marked as a stage, a first table, interim or running changes
       when its runs end.</p>
+
+    <h3 id="u-agent">What the agent does in the committor training</h3>
+    <p><b>The loop (chignolin, Trp-cage).</b> A fixed program trains the committor by one of two published methods (our
+      implementations) on short unbiased simulations that its sampler (G or W) places. At each of 12 fixed marks of simulated
+      time, one session of Claude Fable 5.2 in Claude Code is shown the buffer (every frame of the run's short simulations so far),
+      the current committor model and its own notes of earlier sessions, and hands in start structures: transition states
+      (setting T) or the missing samples of the transition paths (setting M). The loop tests each and gives the accepted ones to
+      the sampler as extra seeds: with sampler G each heads new chains (at most 30&nbsp;% of a round's simulations); with
+      sampler W they join both ensembles and share one tenth of the weight, and one that is never drawn is not simulated. The agent
+      does not train the committor model, hands in no model and gives no labels: the model learns only from where the simulations
+      go, and all that is simulated from the agent's structures is counted in the run's simulated time.</p>
+    <p><b>Limits of a session, as implemented.</b> The task text says &ldquo;Run no molecular dynamics&rdquo;: a session may compute and minimise
+      energies, never move a structure in time. It has at most 20 minutes, one CPU core, no GPU and no internet, and at most
+      20 of its structures are looked at. Within these limits, by the reasons that the sessions gave on chignolin,
+      79.3&nbsp;% of the structures handed in are frames of the buffer, unchanged.</p>
+    <ul class="points">
+      <li><b>Chignolin</b> (12 agent runs, 144 sessions). By their own reasons the sessions look for places from which
+        no simulation has started: they take a frame of the buffer, they say, because it is thermal as it stands and never was a
+        start; where no frame serves they build a structure from frames, without dynamics: by turning torsions, between two
+        frames or by pulling a frame with restraints. See <a href="#u-handed-in">what the agent hands in</a> for the numbers.</li>
+      <li><b>Fictitious ion pair</b> (8 sessions a run, 40 in all; at most 30 minutes each, one CPU core, no GPU,
+        no internet). A session is shown the frames of the learner's simulations with the model's value on each, and proposes start
+        configurations for the next round: frames, or configurations that it builds. The sessions built 15,761 of the 18,158
+        structures that the loop used. 27 of the 40 fitted a small model of their own; 10 ran short CPU simulations
+        of their own, although the task text says that a session runs no dynamics; by the readers of their records, all 40
+        spoke of the solvent around the pair on their own (the task text names the water only as part of the system).</li>
+      <li><b>Receptor</b> (interim). One session a round takes the place of the published method's diffusion model: it is given the
+        two end states and the training frames of the round, is not told what the system is, and hands in structures from which the
+        program chooses the 40 targets of that round's steered simulations. All 3 first sessions named the receptor
+        family from the structures alone and laid out their hand-ins so that the program's choice gave back their own 40
+        designed structures.</li>
+    </ul>
+    <p>On <a href="#u-chignolin">chignolin</a> (20 ns stage of the test set) and on <a href="#u-ion-pair">the ion pair</a> the
+      comparison named beforehand does not show a difference between the runs with and without the agent. Trp-cage follows.</p>
+
+    <h3 id="u-testdata">How the test data are collected</h3>
+    <p class="status"><span>Chignolin: 20 ns stage</span> Trp-cage's two lists are being measured; its set is expected on 18 December. Chignolin's simulations that reached no state are being continued to 50 ns.</p>
+    <p>A test set is a list of configurations, each with a committor measured by shooting simulations. It is made apart from the
+      compared runs: no run of the comparison and no session of its agent ever sees a test configuration or a label. The settings
+      of the runs, the runs that count, the comparison and the scoring program were fixed before the first model was scored.</p>
+    <ul class="points">
+      <li><b>Candidates.</b> Frames of unbiased simulations that belong to no compared run. Chignolin: frames of short simulations
+        at 340&nbsp;K, each started from a frame of an earlier run (unfolding at 510&nbsp;K, or plain at 340&nbsp;K).
+        Trp-cage: frames of plain runs at 300&nbsp;K and of the long simulations that also give the reference rate, at least
+        2 ns into plain dynamics; they descend from runs started at the structure with the &alpha;-helix formed, at eight
+        unfolded structures, or after a short run with the interactions inside the protein scaled down. For both proteins also
+        end states of pilot simulations (next point) that reached no state.</li>
+      <li><b>Spread over the committor.</b> Pilot shooting simulations (10 a candidate, of at most 5 ns) place
+        each candidate in a tenth of the committor, its class; a candidate none of whose pilot simulations reached a state
+        stands in the middle (Trp-cage: 1,782 of 3,511 candidates). Draws with seeds fixed beforehand then take
+        configurations by class and by run of origin, and a second draw adds where tenths would stay thin (Trp-cage: 100
+        from each of five bands of two classes, then 467 more). 416 of chignolin's configurations come from an earlier
+        production and were taken by the 16 shooting simulations that it had run on each. No choice reads a simulation that
+        enters a label.</li>
+      <li><b>With or without a model.</b> Of chignolin's 1,261 configurations, 1,025 count as chosen without the guidance of
+        any model (the end states of pilot simulations among them; 211 descend from plain runs at 340&nbsp;K) and
+        236 were drawn along an earlier committor model, none of the compared ones. Trp-cage's 967 were all chosen
+        without a model. They go back to 177 earlier runs (chignolin) and 201 runs (Trp-cage).</li>
+      <li><b>Label.</b> 30 new shooting simulations a configuration, each with fresh solvent and fresh velocities, run until a
+        state is reached or 20 ns have passed. The label is the share that unfolds first (chignolin) or forms the &alpha;-helix
+        first (Trp-cage). 14.8&nbsp;% of chignolin's 37,830 simulations have not reached a state by 20 ns; each
+        counts 0.73 towards the unfolded state, the share among the simulations that ended between 10 and 20 ns.</li>
+      <li><b>Reference rates.</b> Chignolin: counted directly in long unbiased simulations. Trp-cage: the flux through a surface
+        times the outcome of shots from it, with the direct count beside it; it is the rate of this start ensemble. See
+        <a href="#u-rates">Rates</a> for the numbers.</li>
+    </ul>
+    <table class="lbq tight"><thead><tr><th class="l">Committor</th><th>Chignolin, all, measured at the 20 ns stage</th><th>Of them, chosen without a model</th><th>Trp-cage, estimated from the pilot simulations</th></tr></thead>
+      <tbody><tr><td class="l">0 to 0.1</td><td>260</td><td>231</td><td>260</td></tr><tr><td class="l">0.1 to 0.2</td><td>94</td><td>75</td><td>170</td></tr><tr><td class="l">0.2 to 0.3</td><td>89</td><td>67</td><td>140</td></tr><tr><td class="l">0.3 to 0.4</td><td>65</td><td>53</td><td>110</td></tr><tr><td class="l">0.4 to 0.5</td><td>69</td><td>55</td><td>79</td></tr><tr><td class="l">0.5 to 0.6</td><td>76</td><td>65</td><td>53</td></tr><tr><td class="l">0.6 to 0.7</td><td>89</td><td>71</td><td>33</td></tr><tr><td class="l">0.7 to 0.8</td><td>155</td><td>136</td><td>21</td></tr><tr><td class="l">0.8 to 0.9</td><td>135</td><td>113</td><td>17</td></tr><tr><td class="l">0.9 to 1</td><td>229</td><td>159</td><td>84</td></tr><tr class="mean"><td class="l">All</td><td>1,261</td><td>1,025</td><td>967</td></tr></tbody></table>
+    <p class="tnote">Configurations in each tenth of the committor (a tenth includes its lower edge, the last also 1). Chignolin
+      (0: folds, 1: unfolds): by the committor measured at the 20 ns stage. Trp-cage (0: unfolds, 1: the &alpha;-helix forms):
+      an estimate from the pilot simulations, before a label is measured; the tenths from 0.5 to 0.9 stay thin because few
+      candidates lie there.</p>
 
     <h3 id="u-chignolin">Chignolin: two samplers, with and without the agent</h3>
     <p class="status"><span>20 ns stage of the test set</span> The 50 ns stage follows; these numbers are provisional.</p>
